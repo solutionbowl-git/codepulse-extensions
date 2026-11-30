@@ -348,9 +348,12 @@ class CodePulse_Admin {
 		}
 
 		// Reading and uploading a whole theme takes longer than a normal admin request.
+		// This runs once, only when an administrator presses "Scan now", and never on a
+		// front-end request — so the raised limits cannot affect ordinary page loads.
 		wp_raise_memory_limit( 'admin' );
 		if ( function_exists( 'set_time_limit' ) ) {
-			@set_time_limit( 300 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, Squiz.PHP.DiscouragedFunctions.Discouraged -- deliberate: a scan of a large theme exceeds the default limit, and the alternative is a half-finished upload.
+			@set_time_limit( 300 );
 		}
 
 		$scope     = (array) get_option( self::OPT_SCOPE, self::SCOPES );

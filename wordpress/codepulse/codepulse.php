@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       Code Pulse
- * Plugin URI:        https://code-pulse.ai
+ * Plugin URI:        https://code-pulse.ai/extension
  * Description:       Send this site's theme and plugin source to Code Pulse for analysis. No Git credentials — just a key from your Code Pulse portal.
  * Version:           1.0.0
  * Requires at least: 5.8
@@ -11,7 +11,6 @@
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       codepulse
- * Domain Path:       /languages
  *
  * @package CodePulse
  */
