@@ -1,0 +1,11 @@
+{
+  "_comment": "Copy to codepulse.json. If you put the key here, add codepulse.json to .gitignore — or leave the key out and set CODEPULSE_KEY in your environment instead.",
+  "key": "cp_ext_replace-with-the-key-from-your-portal",
+  "project": "my-app",
+  "exclude": [
+    "docs/",
+    "*.min.js",
+    "public/vendor/"
+  ],
+  "useGitignore": true
+}

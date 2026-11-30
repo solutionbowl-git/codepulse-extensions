@@ -1,0 +1,43 @@
+{
+    "name": "code-pulse/laravel",
+    "description": "Send this Laravel application's source to Code Pulse for analysis. No Git credentials — just a key from your Code Pulse portal.",
+    "type": "library",
+    "license": "proprietary",
+    "keywords": ["laravel", "codepulse", "code-quality", "static-analysis"],
+    "require": {
+        "php": "^8.1",
+        "illuminate/console": "^9.0|^10.0|^11.0|^12.0",
+        "illuminate/http": "^9.0|^10.0|^11.0|^12.0",
+        "illuminate/support": "^9.0|^10.0|^11.0|^12.0",
+        "guzzlehttp/guzzle": "^7.5"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10.5|^11.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "CodePulse\\Laravel\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "CodePulse\\Laravel\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "CodePulse\\Laravel\\CodePulseServiceProvider"
+            ]
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "test:standalone": "php tests/standalone.php"
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

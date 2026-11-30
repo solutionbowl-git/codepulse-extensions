@@ -1,0 +1,29 @@
+{
+  "name": "codepulse",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Send this project's source to Code Pulse for analysis — no Git credentials, just a key from your portal.",
+  "license": "UNLICENSED",
+  "bin": {
+    "codepulse": "bin/codepulse.js"
+  },
+  "main": "src/index.js",
+  "files": [
+    "bin",
+    "src",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test \"test/*.test.js\""
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {},
+  "devDependencies": {},
+  "keywords": [
+    "codepulse",
+    "code-quality",
+    "static-analysis"
+  ]
+}
