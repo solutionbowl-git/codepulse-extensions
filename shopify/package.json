@@ -1,6 +1,6 @@
 {
   "name": "codepulse-shopify",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Analyse a Shopify theme or app with Code Pulse. No Git credentials — just a key from your Code Pulse portal.",
   "license": "MIT",
   "bin": {
