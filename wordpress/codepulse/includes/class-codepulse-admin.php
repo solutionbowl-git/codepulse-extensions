@@ -31,6 +31,7 @@ class CodePulse_Admin {
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'add_menu' ) );
 		add_action( 'admin_init', array( __CLASS__, 'register_settings' ) );
+		add_action( 'admin_post_codepulse_preview', array( __CLASS__, 'handle_preview' ) );
 		add_action( 'admin_post_codepulse_scan', array( __CLASS__, 'handle_scan' ) );
 		add_action( 'admin_post_codepulse_activate', array( __CLASS__, 'handle_activate' ) );
 		add_action( 'admin_post_codepulse_refresh', array( __CLASS__, 'handle_refresh' ) );
@@ -259,6 +260,66 @@ class CodePulse_Admin {
 		update_option( self::OPT_ACTIVATION, $data, false );
 		self::notice( 'success', __( 'Key accepted. Code Pulse is connected to this site.', 'codepulse' ) );
 		self::redirect_back();
+	}
+
+	/**
+	 * Collect exactly what a scan would send, and show it — without sending it.
+	 *
+	 * Deliberately needs no key and makes no network request: the point is that anyone
+	 * can check what would leave this server before deciding to connect the site at all.
+	 */
+	public static function handle_preview() {
+		self::guard( 'codepulse_preview' );
+
+		wp_raise_memory_limit( 'admin' );
+
+		$scope     = (array) get_option( self::OPT_SCOPE, self::SCOPES );
+		$exclude   = array_filter( preg_split( '/\r?\n/', (string) get_option( self::OPT_EXCLUDE, '' ) ) );
+		$collected = CodePulse_Collector::collect(
+			CodePulse_Collector::site_roots( $scope ),
+			array(
+				'exclude'  => $exclude,
+				'on_limit' => 'truncate',
+			)
+		);
+		if ( is_wp_error( $collected ) ) {
+			self::notice( 'error', $collected->get_error_message() );
+			self::redirect_back();
+		}
+
+		// Only the file list is kept. The contents are dropped here and never stored.
+		$paths = array();
+		foreach ( $collected['files'] as $file ) {
+			$paths[] = $file['path'];
+		}
+
+		set_transient(
+			self::preview_key(),
+			array(
+				'paths'      => $paths,
+				'skipped'    => $collected['skipped'],
+				'redactions' => $collected['redactions'],
+				'stats'      => $collected['stats'],
+				'made_at'    => time(),
+			),
+			10 * MINUTE_IN_SECONDS
+		);
+
+		self::notice(
+			'success',
+			sprintf(
+				/* translators: 1: number of files, 2: size in MB */
+				__( 'Preview only — nothing was uploaded. %1$d files (%2$s MB) would be sent.', 'codepulse' ),
+				(int) $collected['stats']['file_count'],
+				number_format_i18n( $collected['stats']['total_bytes'] / 1048576, 2 )
+			)
+		);
+		self::redirect_back();
+	}
+
+	/** Transient name for this user's preview result. */
+	protected static function preview_key() {
+		return 'codepulse_preview_' . get_current_user_id();
 	}
 
 	public static function handle_scan() {
@@ -499,6 +560,7 @@ class CodePulse_Admin {
 			</form>
 
 			<?php self::render_status( $has_key, $activation ); ?>
+			<?php self::render_preview(); ?>
 			<?php self::render_last_scan( $last ); ?>
 			<?php self::render_privacy_note(); ?>
 		</div>
@@ -514,6 +576,10 @@ class CodePulse_Admin {
 		<h2><?php esc_html_e( 'Status', 'codepulse' ); ?></h2>
 		<?php if ( ! $has_key ) : ?>
 			<p><?php esc_html_e( 'No key saved yet. Paste one above to connect this site.', 'codepulse' ); ?></p>
+			<p>
+				<?php esc_html_e( 'You do not need a key to look first. Preview reads this site and lists every file a scan would upload — and every file it would leave behind — without sending anything.', 'codepulse' ); ?>
+			</p>
+			<p><?php self::action_form( 'codepulse_preview', __( 'Preview', 'codepulse' ), 'button' ); ?></p>
 			<?php return; ?>
 		<?php endif; ?>
 
@@ -565,6 +631,7 @@ class CodePulse_Admin {
 		</table>
 
 		<p style="margin-top:1rem;display:flex;gap:.5rem;flex-wrap:wrap">
+			<?php self::action_form( 'codepulse_preview', __( 'Preview', 'codepulse' ), 'button' ); ?>
 			<?php self::action_form( 'codepulse_activate', __( 'Check key', 'codepulse' ), 'button' ); ?>
 			<?php self::action_form( 'codepulse_scan', __( 'Scan now', 'codepulse' ), 'button button-primary' ); ?>
 			<?php self::action_form( 'codepulse_forget', __( 'Remove key from this site', 'codepulse' ), 'button button-link-delete' ); ?>
@@ -585,6 +652,76 @@ class CodePulse_Admin {
 			<button type="submit" class="<?php echo esc_attr( $class ); ?>"><?php echo esc_html( $label ); ?></button>
 		</form>
 		<?php
+	}
+
+	/**
+	 * The result of the last Preview, if one was run in the last ten minutes.
+	 *
+	 * Shows the exact file list that a scan would upload and every file that was left
+	 * behind, with the reason. Nothing here was ever sent anywhere.
+	 */
+	protected static function render_preview() {
+		$preview = get_transient( self::preview_key() );
+		if ( ! is_array( $preview ) || empty( $preview['stats'] ) ) {
+			return;
+		}
+
+		$reasons = array(
+			'excluded-by-policy'       => __( 'never sent — dependencies, build output or a known credential file', 'codepulse' ),
+			'possible-credential-file' => __( 'never sent — the name looks like a credential file', 'codepulse' ),
+			'excluded-by-config'       => __( 'matched one of your exclude patterns', 'codepulse' ),
+			'gitignored'               => __( 'matched a .gitignore rule', 'codepulse' ),
+			'not-text'                 => __( 'not a text file', 'codepulse' ),
+			'over-file-size-limit'     => __( 'larger than the per-file limit', 'codepulse' ),
+			'over-scan-limit'          => __( 'over the per-scan limit', 'codepulse' ),
+			'symlink'                  => __( 'a symlink — never followed', 'codepulse' ),
+			'unreadable'               => __( 'could not be read', 'codepulse' ),
+			'missing'                  => __( 'folder does not exist', 'codepulse' ),
+		);
+
+
+		echo '<h2>' . esc_html__( 'Preview — nothing was uploaded', 'codepulse' ) . '</h2>';
+		echo '<p>' . sprintf(
+			/* translators: 1: number of files, 2: size in MB, 3: number of skipped files */
+			esc_html__( 'A scan would upload %1$d files (%2$s MB) and leave %3$d behind.', 'codepulse' ),
+			(int) $preview['stats']['file_count'],
+			esc_html( number_format_i18n( $preview['stats']['total_bytes'] / 1048576, 2 ) ),
+			(int) $preview['stats']['skipped']
+		) . '</p>';
+
+		if ( ! empty( $preview['redactions'] ) ) {
+			$parts = array();
+			foreach ( $preview['redactions'] as $rule => $count ) {
+				$parts[] = sprintf( '%s &times;%d', esc_html( $rule ), (int) $count );
+			}
+			echo '<p><strong>' . esc_html__( 'Replaced before upload:', 'codepulse' ) . '</strong> '
+				. wp_kses_post( implode( ', ', $parts ) ) . '</p>';
+		}
+
+		echo '<div style="display:flex;gap:2rem;flex-wrap:wrap">';
+
+		echo '<div style="min-width:20rem"><h3>' . esc_html__( 'Would be uploaded', 'codepulse' ) . '</h3>';
+		echo '<ul style="max-height:18rem;overflow:auto;margin:0;font-family:monospace;font-size:12px">';
+		foreach ( $preview['paths'] as $path ) {
+			echo '<li>' . esc_html( $path ) . '</li>';
+		}
+		echo '</ul></div>';
+
+		echo '<div style="min-width:20rem"><h3>' . esc_html__( 'Left behind', 'codepulse' ) . '</h3>';
+		if ( empty( $preview['skipped'] ) ) {
+			echo '<p>' . esc_html__( 'Nothing was skipped.', 'codepulse' ) . '</p>';
+		} else {
+			echo '<ul style="max-height:18rem;overflow:auto;margin:0;font-family:monospace;font-size:12px">';
+			foreach ( $preview['skipped'] as $item ) {
+				$reason = isset( $item['reason'] ) ? $item['reason'] : '';
+				$label  = isset( $reasons[ $reason ] ) ? $reasons[ $reason ] : $reason;
+				echo '<li>' . esc_html( $item['path'] ) . ' &mdash; <em>' . esc_html( $label ) . '</em></li>';
+			}
+			echo '</ul>';
+		}
+		echo '</div>';
+
+		echo '</div>';
 	}
 
 	/**

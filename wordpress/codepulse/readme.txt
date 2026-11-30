@@ -78,7 +78,7 @@ Full disclosure of what is sent: https://code-pulse.ai/extension/data
 
 1. Install and activate the plugin.
 2. Create a key in your Code Pulse account under **Extensions**. It is shown once.
-3. Go to **Settings → Code Pulse** and paste the key.
+3. Go to **Tools → Code Pulse** and paste the key.
 4. Choose which themes and plugins to include, then press **Scan now**.
 
 To store the key outside the database, define it in `wp-config.php` instead:
@@ -120,9 +120,8 @@ immediately.
 
 == Screenshots ==
 
-1. The settings screen, with the key field and the scan button.
-2. A completed scan, with findings grouped by severity.
-3. The preview: every file that would be uploaded, and every file that was skipped.
+1. The settings screen: paste the key, choose which themes and plugins to include, and set any extra exclusions.
+2. Preview — every file a scan would upload, every file it would leave behind, and why. Nothing is sent.
 
 == Changelog ==
 

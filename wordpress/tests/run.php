@@ -431,6 +431,33 @@ CP_Tests::test(
 	}
 );
 
+CP_Tests::test(
+	'every skip reason the collector emits has a label on the Preview screen',
+	function () {
+		$collector = file_get_contents( __DIR__ . '/../codepulse/includes/class-codepulse-collector.php' );
+		$admin     = file_get_contents( __DIR__ . '/../codepulse/includes/class-codepulse-admin.php' );
+
+		// Reasons the collector can hand back.
+		preg_match_all( "/'reason'\\s*=>\\s*'([a-z-]+)'/", $collector, $m1 );
+		preg_match_all( "/return '([a-z-]+)';/", $collector, $m2 );
+		$emitted = array_unique( array_merge( $m1[1], $m2[1] ) );
+
+		// Reasons the Preview screen knows how to describe.
+		$start = strpos( $admin, '$reasons = array(' );
+		$end   = strpos( $admin, ');', $start );
+		preg_match_all( "/'([a-z-]+)'\\s*=>/", substr( $admin, $start, $end - $start ), $m3 );
+		$labelled = $m3[1];
+
+		foreach ( $emitted as $reason ) {
+			CP_Tests::assert_same(
+				true,
+				in_array( $reason, $labelled, true ),
+				"skip reason '$reason' has no label, so the Preview screen would print the raw slug"
+			);
+		}
+	}
+);
+
 /** The real wp_json_encode is not loaded here. */
 function wp_json_encode_test( $value ) {
 	return json_encode( $value );

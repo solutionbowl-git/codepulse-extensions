@@ -27,3 +27,16 @@ foreach ( $codepulse_options as $codepulse_option ) {
 		delete_site_option( $codepulse_option );
 	}
 }
+
+// Per-user transients: the admin notice queue and the Preview file list. Both expire on
+// their own, but an uninstall should not wait for that.
+$codepulse_users = get_users(
+	array(
+		'fields' => 'ID',
+		'number' => 0,
+	)
+);
+foreach ( $codepulse_users as $codepulse_user_id ) {
+	delete_transient( 'codepulse_notice_' . $codepulse_user_id );
+	delete_transient( 'codepulse_preview_' . $codepulse_user_id );
+}
