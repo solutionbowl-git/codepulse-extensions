@@ -47,8 +47,18 @@ function number_format_i18n( $number, $decimals = 0 ) {
 	return number_format( (float) $number, (int) $decimals );
 }
 
+function wp_parse_url( $url, $component = -1 ) {
+	return parse_url( $url, $component ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+}
+
+function untrailingslashit( $string ) {
+	return rtrim( (string) $string, '/\\' );
+}
+
 require_once __DIR__ . '/../codepulse/includes/class-codepulse-redactor.php';
 require_once __DIR__ . '/../codepulse/includes/class-codepulse-collector.php';
+// The client is loaded for its URL checks; nothing here makes a network call.
+require_once __DIR__ . '/../codepulse/includes/class-codepulse-client.php';
 
 // ------------------------------------------------------------------ test harness
 

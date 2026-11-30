@@ -1,9 +1,8 @@
 {
   "name": "codepulse-shopify",
-  "version": "0.1.0",
-  "private": true,
-  "description": "Analyse a Shopify theme or app with Code Pulse. No Git credentials — just a key from your Code Pulse portal.",
-  "license": "UNLICENSED",
+  "version": "1.0.0",
+  "description": "Analyse a Shopify theme or app with Code Pulse. No Git credentials \u2014 just a key from your Code Pulse portal.",
+  "license": "MIT",
   "bin": {
     "codepulse-shopify": "bin/codepulse-shopify.js"
   },
@@ -11,7 +10,8 @@
   "files": [
     "bin",
     "src",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "test": "node --test \"test/*.test.js\""
@@ -20,12 +20,26 @@
     "node": ">=20"
   },
   "dependencies": {
-    "codepulse": "file:../npm"
+    "codepulse": "^1.0.0"
   },
   "keywords": [
     "shopify",
     "codepulse",
     "liquid",
     "code-quality"
-  ]
+  ],
+  "homepage": "https://code-pulse.ai",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/solutionbowl-git/codepulse-extensions.git",
+    "directory": "extensions/shopify"
+  },
+  "bugs": {
+    "url": "https://github.com/solutionbowl-git/codepulse-extensions/issues",
+    "email": "info@solutionbowl.ai"
+  },
+  "author": "Code Pulse <info@solutionbowl.ai>",
+  "publishConfig": {
+    "access": "public"
+  }
 }

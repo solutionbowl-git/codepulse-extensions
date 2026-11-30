@@ -17,6 +17,26 @@ final class RedactorTest extends TestCase
         self::assertSame(1, $out['redactions']['aws-access-key-id']);
     }
 
+    public function testRedactsUnquotedConfigValues(): void
+    {
+        $out = Redactor::redact("services:\n  db:\n    environment:\n      POSTGRES_PASSWORD: s3cret-real-value\n");
+        self::assertStringNotContainsString('s3cret-real-value', $out['content']);
+
+        $out = Redactor::redact("api_token = abcdef1234567890\n");
+        self::assertStringNotContainsString('abcdef1234567890', $out['content']);
+    }
+
+    public function testTheUnquotedRuleLeavesCodeAndProseAlone(): void
+    {
+        foreach ([
+            "\$password = getPassword(\$user);\n",
+            "      POSTGRES_PASSWORD: \${DB_PASS}\n",
+            "// the password is stored hashed with bcrypt\n",
+        ] as $src) {
+            self::assertSame($src, Redactor::redact($src)['content'], $src);
+        }
+    }
+
     public function testRedactsAWholePrivateKeyBlock(): void
     {
         $pem = "-----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEAxyz\nabc==\n-----END RSA PRIVATE KEY-----";

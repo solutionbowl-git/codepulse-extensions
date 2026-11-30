@@ -136,3 +136,24 @@ test('waitForScan gives up with a usable message after the timeout', async () =>
     return true;
   });
 });
+
+test('plain http is refused unless the host is local', () => {
+  const KEY = 'cp_ext_' + 'a'.repeat(43);
+  for (const [url, allowed] of [
+    ['https://cp.test', true],
+    ['http://localhost:3011', true],
+    ['http://127.0.0.1:3011', true],
+    ['http://dev.localhost:3011', true],
+    ['http://cp.test', false],
+    ['http://project-estimate.code-pulse.ai', false],
+  ]) {
+    let got = true;
+    try {
+      new CodePulseClient({ key: KEY, baseUrl: url, version: '1', project: 'p' });
+    } catch (err) {
+      got = false;
+      assert.equal(err.code, 'insecure_url');
+    }
+    assert.equal(got, allowed, url);
+  }
+});

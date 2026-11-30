@@ -1,0 +1,6 @@
+# Build artefacts — published to the registries, not kept in the repo.
+node_modules/
+dist/
+build/
+*.egg-info/
+wordpress/codepulse.zip

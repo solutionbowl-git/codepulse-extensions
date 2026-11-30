@@ -44,6 +44,17 @@ const RULES = [
     replace: (m, name, sep, q) => `${name}${sep}${q}[REDACTED:assigned-secret]${q}`,
     valueGroup: 3,
   },
+  // Unquoted values, one per line: docker-compose, YAML, INI and Makefile style.
+  //   POSTGRES_PASSWORD: s3cret-value
+  // The value may not contain whitespace or a bracket, so prose and calls such as
+  // `password = getPassword(user)` are left alone.
+  {
+    name: 'assigned-secret',
+    re: /^([ \t]*(?:-[ \t]+)?["']?)([A-Za-z0-9_.-]*(?:passwd|password|secret|token|api[_-]?key|access[_-]?key|private[_-]?key|client[_-]?secret|auth)[A-Za-z0-9_.-]*)(["']?[ \t]*(?:=>|[:=])[ \t]*)([^\s"'#=\n][^\s#\n]{4,})[ \t]*$/gim,
+    replace: (m, lead, name, sep) => `${lead}${name}${sep}[REDACTED:assigned-secret]`,
+    valueGroup: 3,
+    skipIf: (value) => value.includes('('),
+  },
 ];
 
 // Values that look like a secret but carry no risk and would hurt the analysis if blanked.
@@ -69,6 +80,8 @@ function redact(content) {
       // An earlier rule already took this one out; redacting it again would only throw away
       // the hint about what kind of secret it was.
       if (typeof value === 'string' && value.includes('[REDACTED:')) return match;
+      // A rule can refuse a value that is really code, not a credential.
+      if (typeof rule.skipIf === 'function' && typeof value === 'string' && rule.skipIf(value)) return match;
 
       counts.set(rule.name, (counts.get(rule.name) || 0) + 1);
       if (typeof rule.replace === 'function') return rule.replace(match, ...groups);

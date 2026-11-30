@@ -15,6 +15,27 @@ const { POLL_INTERVAL_MS, POLL_TIMEOUT_MS } = require('./limits');
 
 const REFUSAL_CODES = new Set(['invalid_key', 'revoked', 'account_suspended', 'no_active_subscription']);
 
+// Hosts where plain http is a developer running the platform on their own machine, not a
+// mistake that would put the key on the wire in cleartext.
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '::1', '0.0.0.0', 'host.docker.internal']);
+
+/** Refuse to send the key over plain http to anything but a local machine. */
+function requireTls(baseUrl) {
+  let url;
+  try {
+    url = new URL(baseUrl);
+  } catch {
+    return baseUrl; // a malformed URL fails later, with a clearer message
+  }
+  if (url.protocol === 'https:') return baseUrl;
+  const host = url.hostname.toLowerCase();
+  if (url.protocol === 'http:' && (LOCAL_HOSTS.has(host) || host.endsWith('.localhost'))) return baseUrl;
+  throw new CodePulseError(`Refusing to send your Code Pulse key over ${url.protocol}// to ${url.host}.`, {
+    code: 'insecure_url',
+    hint: 'Use an https:// URL. Plain http would put the key on the wire in cleartext, where anything between you and the server can read it.',
+  });
+}
+
 class CodePulseClient {
   /**
    * @param {object} opts
@@ -26,7 +47,7 @@ class CodePulseClient {
    */
   constructor({ key, baseUrl, version, project, fetch: fetchImpl, timeoutMs = 120000 }) {
     this.key = key;
-    this.baseUrl = String(baseUrl || '').replace(/\/+$/, '');
+    this.baseUrl = requireTls(String(baseUrl || '').replace(/\/+$/, ''));
     this.version = version;
     this.project = project;
     this.fetch = fetchImpl || globalThis.fetch;
@@ -146,4 +167,4 @@ class CodePulseClient {
   }
 }
 
-module.exports = { CodePulseClient, REFUSAL_CODES };
+module.exports = { CodePulseClient, REFUSAL_CODES, requireTls };

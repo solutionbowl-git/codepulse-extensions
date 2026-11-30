@@ -66,6 +66,17 @@ final class Redactor
                 'replacement' => '$1$2$3[REDACTED:assigned-secret]$3',
                 'value_group' => 4,
             ],
+            // Unquoted values, one per line: docker-compose, YAML, INI and Makefile style.
+            //   POSTGRES_PASSWORD: s3cret-value
+            // The value may hold no whitespace and no bracket, so prose and calls such as
+            // `$password = getPassword($user)` are left alone.
+            [
+                'name' => 'assigned-secret',
+                're' => '/^([ \t]*(?:-[ \t]+)?[\'"]?)([A-Za-z0-9_.$-]*(?:passwd|password|secret|token|api[_-]?key|access[_-]?key|private[_-]?key|client[_-]?secret|auth|salt)[A-Za-z0-9_.$-]*)([\'"]?[ \t]*(?:=>|[:=])[ \t]*)([^\s\'"#=\n][^\s#\n]{4,})[ \t]*$/im',
+                'replacement' => '$1$2$3[REDACTED:assigned-secret]',
+                'value_group' => 4,
+                'skip_if' => '/[()]/',
+            ],
         ];
     }
 
@@ -81,10 +92,11 @@ final class Redactor
             $name = (string) $rule['name'];
             $replacement = $rule['replacement'] ?? '[REDACTED:'.$name.']';
             $valueGroup = (int) ($rule['value_group'] ?? 0);
+            $skipIf = (string) ($rule['skip_if'] ?? '');
 
             $result = preg_replace_callback(
                 (string) $rule['re'],
-                static function (array $m) use ($name, $replacement, $valueGroup, &$counts): string {
+                static function (array $m) use ($name, $replacement, $valueGroup, $skipIf, &$counts): string {
                     $value = $m[$valueGroup] ?? $m[0];
 
                     if (preg_match(self::PLACEHOLDER, trim($value))) {
@@ -93,6 +105,10 @@ final class Redactor
                     // An earlier rule already took this one out; redacting it again would only
                     // throw away the hint about what kind of secret it was.
                     if (str_contains($value, '[REDACTED:')) {
+                        return $m[0];
+                    }
+                    // A rule can refuse a value that is really code, not a credential.
+                    if ('' !== $skipIf && preg_match($skipIf, $value)) {
                         return $m[0];
                     }
 

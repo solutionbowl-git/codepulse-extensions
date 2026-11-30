@@ -3,12 +3,13 @@
  * Plugin Name:       Code Pulse
  * Plugin URI:        https://code-pulse.ai
  * Description:       Send this site's theme and plugin source to Code Pulse for analysis. No Git credentials — just a key from your Code Pulse portal.
- * Version:           0.1.0
+ * Version:           1.0.0
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Code Pulse
  * Author URI:        https://code-pulse.ai
- * License:           Proprietary
+ * License:           GPL-2.0-or-later
+ * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       codepulse
  * Domain Path:       /languages
  *
@@ -19,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'CODEPULSE_VERSION', '0.1.0' );
+define( 'CODEPULSE_VERSION', '1.0.0' );
 define( 'CODEPULSE_PLUGIN_FILE', __FILE__ );
 define( 'CODEPULSE_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'CODEPULSE_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );

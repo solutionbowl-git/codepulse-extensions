@@ -27,6 +27,46 @@ CP_Tests::test(
 );
 
 CP_Tests::test(
+	'refuses to send the key over plain http unless the host is local',
+	function () {
+		foreach ( array(
+			'https://cp.test'                        => true,
+			'http://localhost'                       => true,
+			'http://127.0.0.1:3011'                  => true,
+			'http://cp.test'                         => false,
+			'http://project-estimate.code-pulse.ai'  => false,
+		) as $url => $allowed ) {
+			$result = CodePulse_Client::require_tls( $url );
+			CP_Tests::assert_same( $allowed, true === $result, $url );
+		}
+	}
+);
+
+CP_Tests::test(
+	'redacts unquoted config values (docker-compose, ini, yaml)',
+	function () use ( $r ) {
+		$out = $r::redact( "services:\n  db:\n    environment:\n      POSTGRES_PASSWORD: s3cret-real-value\n" );
+		CP_Tests::assert_not_contains( 's3cret-real-value', $out['content'] );
+		$out = $r::redact( "api_token = abcdef1234567890\n" );
+		CP_Tests::assert_not_contains( 'abcdef1234567890', $out['content'] );
+	}
+);
+
+CP_Tests::test(
+	'the unquoted rule leaves code and prose alone',
+	function () use ( $r ) {
+		foreach ( array(
+			"\$password = get_password( \$user );\n",
+			"      POSTGRES_PASSWORD: \${DB_PASS}\n",
+			"// the password is stored hashed with bcrypt\n",
+		) as $src ) {
+			$out = $r::redact( $src );
+			CP_Tests::assert_same( $src, $out['content'] );
+		}
+	}
+);
+
+CP_Tests::test(
 	'redacts a whole private key block',
 	function () use ( $r ) {
 		$pem = "-----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEAxyz\nabc==\n-----END RSA PRIVATE KEY-----";

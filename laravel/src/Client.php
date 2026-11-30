@@ -19,6 +19,12 @@ final class Client
     /** The four refusals the server documents. Their messages are shown to the developer verbatim. */
     public const REFUSALS = ['invalid_key', 'revoked', 'account_suspended', 'no_active_subscription'];
 
+    /**
+     * Hosts where plain http is a developer running the platform on their own machine,
+     * not a mistake that would put the key on the wire in cleartext.
+     */
+    private const LOCAL_HOSTS = ['localhost', '127.0.0.1', '::1', '0.0.0.0', 'host.docker.internal'];
+
     public function __construct(
         private readonly string $key,
         private readonly string $baseUrl,
@@ -26,6 +32,29 @@ final class Client
         private readonly string $version,
         private readonly int $timeout = 180,
     ) {
+        self::requireTls($this->baseUrl);
+    }
+
+    /**
+     * Refuse to send the key over plain http to anything but a local machine.
+     *
+     * @throws CodePulseException
+     */
+    public static function requireTls(string $baseUrl): void
+    {
+        $scheme = strtolower((string) parse_url($baseUrl, PHP_URL_SCHEME));
+        if ('https' === $scheme || '' === $scheme) {
+            return;
+        }
+        $host = strtolower((string) parse_url($baseUrl, PHP_URL_HOST));
+        if ('http' === $scheme && (in_array($host, self::LOCAL_HOSTS, true) || str_ends_with($host, '.localhost'))) {
+            return;
+        }
+
+        throw new CodePulseException(
+            sprintf('Refusing to send your Code Pulse key over %s:// to %s.', $scheme ?: '?', $host ?: $baseUrl),
+            'Use an https:// URL. Plain http would put the key on the wire in cleartext, where anything between you and the server can read it.'
+        );
     }
 
     /**

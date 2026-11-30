@@ -106,3 +106,23 @@ test('scrubForOutput hides a key in anything we are about to print', () => {
   assert.strictEqual(scrubForOutput(`failed with ${key}`), 'failed with cp_ext_***');
   assert.strictEqual(scrubForOutput(null), '');
 });
+
+test('unquoted config values are redacted (docker-compose, ini, yaml)', () => {
+  for (const [src, secret] of [
+    ['services:\n  db:\n    environment:\n      POSTGRES_PASSWORD: s3cret-real-value\n', 's3cret-real-value'],
+    ['api_token = abcdef1234567890\n', 'abcdef1234567890'],
+  ]) {
+    assert.ok(!redact(src).content.includes(secret), src);
+  }
+});
+
+test('the unquoted rule leaves code and prose alone', () => {
+  for (const src of [
+    'password = getPassword(user)\n',
+    'const key = process.env.API_KEY\n',
+    '// the password is stored hashed with bcrypt\n',
+    '      POSTGRES_PASSWORD: ${DB_PASS}\n',
+  ]) {
+    assert.equal(redact(src).content, src, src);
+  }
+});

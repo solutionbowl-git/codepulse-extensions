@@ -38,6 +38,41 @@ class CodePulse_Client {
 	}
 
 	/**
+	 * Hosts where plain http is a developer running the platform on their own machine,
+	 * not a mistake that would put the key on the wire in cleartext.
+	 *
+	 * @var array
+	 */
+	protected static $local_hosts = array( 'localhost', '127.0.0.1', '::1', '0.0.0.0', 'host.docker.internal' );
+
+	/**
+	 * Refuse to send the key over plain http to anything but a local machine.
+	 *
+	 * @param string $base_url Base URL to check.
+	 * @return true|WP_Error
+	 */
+	public static function require_tls( $base_url ) {
+		$scheme = strtolower( (string) wp_parse_url( $base_url, PHP_URL_SCHEME ) );
+		if ( 'https' === $scheme || '' === $scheme ) {
+			return true;
+		}
+		$host = strtolower( (string) wp_parse_url( $base_url, PHP_URL_HOST ) );
+		if ( 'http' === $scheme && ( in_array( $host, self::$local_hosts, true ) || substr( $host, -10 ) === '.localhost' ) ) {
+			return true;
+		}
+
+		return new WP_Error(
+			'codepulse_insecure_url',
+			sprintf(
+				/* translators: 1: URL scheme, 2: host name. */
+				__( 'Refusing to send your Code Pulse key over %1$s:// to %2$s. Use an https:// URL — plain http would put the key on the wire in cleartext.', 'codepulse' ),
+				$scheme ? $scheme : '?',
+				$host ? $host : $base_url
+			)
+		);
+	}
+
+	/**
 	 * @param string $method POST or GET.
 	 * @param string $path   Path below /papi/ext.
 	 * @param array  $body   Request body, or null.
@@ -45,6 +80,10 @@ class CodePulse_Client {
 	 * @return array|WP_Error The `data` object on success.
 	 */
 	protected function request( $method, $path, $body = null, $timeout = 120 ) {
+		$tls = self::require_tls( $this->base_url );
+		if ( is_wp_error( $tls ) ) {
+			return $tls;
+		}
 		$url  = $this->base_url . '/papi/ext' . $path;
 		$args = array(
 			'method'  => $method,

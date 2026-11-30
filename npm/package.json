@@ -1,9 +1,8 @@
 {
   "name": "codepulse",
-  "version": "0.1.0",
-  "private": true,
-  "description": "Send this project's source to Code Pulse for analysis — no Git credentials, just a key from your portal.",
-  "license": "UNLICENSED",
+  "version": "1.0.0",
+  "description": "Scan your project with Code Pulse \u2014 no GitHub, Bitbucket or Azure token needed.",
+  "license": "MIT",
   "bin": {
     "codepulse": "bin/codepulse.js"
   },
@@ -11,7 +10,8 @@
   "files": [
     "bin",
     "src",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "test": "node --test \"test/*.test.js\""
@@ -23,7 +23,27 @@
   "devDependencies": {},
   "keywords": [
     "codepulse",
+    "code-review",
+    "static-analysis",
     "code-quality",
-    "static-analysis"
-  ]
+    "security",
+    "ci",
+    "nextjs",
+    "react",
+    "node"
+  ],
+  "homepage": "https://code-pulse.ai",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/solutionbowl-git/codepulse-extensions.git",
+    "directory": "extensions/npm"
+  },
+  "bugs": {
+    "url": "https://github.com/solutionbowl-git/codepulse-extensions/issues",
+    "email": "info@solutionbowl.ai"
+  },
+  "author": "Code Pulse <info@solutionbowl.ai>",
+  "publishConfig": {
+    "access": "public"
+  }
 }

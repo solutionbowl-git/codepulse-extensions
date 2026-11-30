@@ -1,9 +1,16 @@
 {
     "name": "code-pulse/laravel",
-    "description": "Send this Laravel application's source to Code Pulse for analysis. No Git credentials — just a key from your Code Pulse portal.",
+    "description": "Send this Laravel application's source to Code Pulse for analysis. No Git credentials \u2014 just a key from your Code Pulse portal.",
     "type": "library",
-    "license": "proprietary",
-    "keywords": ["laravel", "codepulse", "code-quality", "static-analysis"],
+    "license": "MIT",
+    "keywords": [
+        "laravel",
+        "codepulse",
+        "code-review",
+        "static-analysis",
+        "code-quality",
+        "security"
+    ],
     "require": {
         "php": "^8.1",
         "illuminate/console": "^9.0|^10.0|^11.0|^12.0",
@@ -39,5 +46,17 @@
         "sort-packages": true
     },
     "minimum-stability": "stable",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "homepage": "https://code-pulse.ai",
+    "authors": [
+        {
+            "name": "Code Pulse",
+            "email": "info@solutionbowl.ai",
+            "homepage": "https://code-pulse.ai"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/solutionbowl-git/codepulse-extensions/issues",
+        "source": "https://github.com/solutionbowl-git/codepulse-extensions"
+    }
 }

@@ -95,6 +95,17 @@ class CodePulse_Redactor {
 				'replacement' => '$1$2$3[REDACTED:assigned-secret]$3',
 				'value_group' => 4,
 			),
+			// Unquoted values, one per line: docker-compose, YAML, INI and Makefile style.
+			//   POSTGRES_PASSWORD: s3cret-value
+			// The value may hold no whitespace and no bracket, so prose and calls such as
+			// `$password = get_password( $user )` are left alone.
+			array(
+				'name'        => 'assigned-secret',
+				're'          => '/^([ \t]*(?:-[ \t]+)?[\'"]?)([A-Za-z0-9_.$-]*(?:passwd|password|secret|token|api[_-]?key|access[_-]?key|private[_-]?key|client[_-]?secret|auth|salt|nonce)[A-Za-z0-9_.$-]*)([\'"]?[ \t]*(?:=>|[:=])[ \t]*)([^\s\'"#=\n][^\s#\n]{4,})[ \t]*$/im',
+				'replacement' => '$1$2$3[REDACTED:assigned-secret]',
+				'value_group' => 4,
+				'skip_if'     => '/[()]/',
+			),
 		);
 	}
 
@@ -112,10 +123,11 @@ class CodePulse_Redactor {
 			$name        = $rule['name'];
 			$replacement = isset( $rule['replacement'] ) ? $rule['replacement'] : '[REDACTED:' . $name . ']';
 			$value_group = isset( $rule['value_group'] ) ? $rule['value_group'] : 0;
+			$skip_if     = isset( $rule['skip_if'] ) ? $rule['skip_if'] : '';
 
 			$out = preg_replace_callback(
 				$rule['re'],
-				function ( $m ) use ( $name, $replacement, $value_group, &$counts ) {
+				function ( $m ) use ( $name, $replacement, $value_group, $skip_if, &$counts ) {
 					$value = isset( $m[ $value_group ] ) ? $m[ $value_group ] : $m[0];
 					if ( preg_match( self::PLACEHOLDER, trim( $value ) ) ) {
 						return $m[0];
@@ -123,6 +135,10 @@ class CodePulse_Redactor {
 					// An earlier rule already took this one out; redacting it again would only
 					// throw away the hint about what kind of secret it was.
 					if ( false !== strpos( $value, '[REDACTED:' ) ) {
+						return $m[0];
+					}
+					// A rule can refuse a value that is really code, not a credential.
+					if ( $skip_if && preg_match( $skip_if, $value ) ) {
 						return $m[0];
 					}
 					$counts[ $name ] = isset( $counts[ $name ] ) ? $counts[ $name ] + 1 : 1;

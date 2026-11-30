@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "code-pulse"
+version = "1.0.0"
+description = "Scan your project with Code Pulse — no GitHub, Bitbucket or Azure token needed."
+readme = "README.md"
+requires-python = ">=3.8"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Code Pulse", email = "info@solutionbowl.ai" }]
+keywords = ["code-review", "static-analysis", "ci", "security", "code-quality", "codepulse"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.8",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Quality Assurance",
+  "Topic :: Security",
+]
+# No runtime dependencies on purpose: this package is installed into someone else's
+# project, and it should not be able to break their dependency resolution.
+dependencies = []
+
+[project.urls]
+Homepage = "https://code-pulse.ai"
+Documentation = "https://code-pulse.ai/extension/guide"
+Repository = "https://github.com/solutionbowl-git/codepulse-extensions"
+Issues = "https://github.com/solutionbowl-git/codepulse-extensions/issues"
+
+[project.scripts]
+codepulse = "codepulse.cli:console_main"
+
+[tool.setuptools]
+packages = ["codepulse"]
+
+[tool.setuptools.package-data]
+codepulse = ["py.typed"]
