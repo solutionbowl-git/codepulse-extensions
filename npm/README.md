@@ -9,7 +9,7 @@ Requires **Node 20 or newer**. No runtime dependencies.
 ## Install
 
 ```bash
-npm install --save-dev codepulse
+npm install --save-dev codepulse-scan
 ```
 
 Or run it without installing:

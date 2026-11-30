@@ -29,9 +29,9 @@ npm install        # links the shared scanner from ../npm
 npm link           # optional: puts `codepulse-shopify` on your PATH
 ```
 
-> **Not published yet.** The package depends on the `codepulse` package next door via a
-> `file:` reference. Both need npm names before either can be published — see the questions
-> at the end of `extensions/README.md`.
+> Published on npm as [`codepulse-shopify`](https://www.npmjs.com/package/codepulse-shopify).
+> It depends on [`codepulse-scan`](https://www.npmjs.com/package/codepulse-scan) for the
+> scanning core, so that the two never drift apart.
 
 ## Where the key goes
 

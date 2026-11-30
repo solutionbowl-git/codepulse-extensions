@@ -10,7 +10,7 @@
 let core;
 try {
   // eslint-disable-next-line import/no-unresolved
-  core = require('codepulse');
+  core = require('codepulse-scan');
 } catch (err) {
   if (!err || err.code !== 'MODULE_NOT_FOUND') throw err;
   core = require('../../npm/src/index.js');

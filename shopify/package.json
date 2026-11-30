@@ -1,7 +1,7 @@
 {
   "name": "codepulse-shopify",
   "version": "1.0.0",
-  "description": "Analyse a Shopify theme or app with Code Pulse. No Git credentials \u2014 just a key from your Code Pulse portal.",
+  "description": "Analyse a Shopify theme or app with Code Pulse. No Git credentials — just a key from your Code Pulse portal.",
   "license": "MIT",
   "bin": {
     "codepulse-shopify": "bin/codepulse-shopify.js"
@@ -20,7 +20,7 @@
     "node": ">=20"
   },
   "dependencies": {
-    "codepulse": "^1.0.0"
+    "codepulse-scan": "^1.0.0"
   },
   "keywords": [
     "shopify",

@@ -1,7 +1,7 @@
 {
-  "name": "codepulse",
+  "name": "codepulse-scan",
   "version": "1.0.0",
-  "description": "Scan your project with Code Pulse \u2014 no GitHub, Bitbucket or Azure token needed.",
+  "description": "Scan your project with Code Pulse — no GitHub, Bitbucket or Azure token needed.",
   "license": "MIT",
   "bin": {
     "codepulse": "bin/codepulse.js"

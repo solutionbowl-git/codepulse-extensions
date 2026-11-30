@@ -7,10 +7,11 @@ from their Code Pulse portal, and the package uploads the project's source for a
 
 | Package | For | Install | Run |
 |---|---|---|---|
-| [`npm/`](npm/) | Node, React, Next.js | `npm i -D codepulse` | `npx codepulse scan` |
+| [`npm/`](npm/) | Node, React, Next.js | `npm i -D codepulse-scan` | `npx codepulse scan` |
+| [`python/`](python/) | Python, Django, Flask, FastAPI | `pip install codepulse-scan` | `codepulse scan` |
 | [`wordpress/`](wordpress/) | WordPress sites | upload the plugin zip | **Tools → Code Pulse → Scan now** |
 | [`laravel/`](laravel/) | Laravel applications | `composer require code-pulse/laravel` | `php artisan codepulse:scan` |
-| [`shopify/`](shopify/) | Shopify themes and apps | `npm install` in the package | `codepulse-shopify scan --path ./theme` |
+| [`shopify/`](shopify/) | Shopify themes and apps | `npm i -D codepulse-shopify` | `npx codepulse-shopify scan` |
 
 Each has its own README with the install steps, where the key goes, exactly what is and is
 not uploaded, and how to read the output.
@@ -139,20 +140,23 @@ against a stubbed `fetch`, including every refusal path.
 
 | Directory | Registry | Install |
 | --- | --- | --- |
-| `npm/` | npm | `npm i -D codepulse` |
+| `npm/` | npm | `npm i -D codepulse-scan` |
 | `python/` | PyPI | `pip install codepulse-scan` |
 | `laravel/` | Packagist | `composer require code-pulse/laravel` |
 | `shopify/` | npm | `npm i -D codepulse-shopify` |
 | `wordpress/` | wordpress.org | plugin zip, or the directory listing |
 
-The PyPI distribution is `codepulse-scan` rather than `codepulse` because that name was
-taken in 2023 by an unrelated line-profiling package, and PyPI also refuses names that
-collapse to the same string once separators are removed. The module you import and the
-command you run are still `codepulse`:
+Both the npm and PyPI distributions are called `codepulse-scan` rather than `codepulse`.
+On PyPI the plain name was taken in 2023 by an unrelated line-profiling package; on npm it
+is blocked by `code-pulse`, an abandoned Angular scaffold published in 2024. Both registries
+also refuse names that collapse to an existing one once separators are removed, which rules
+out `code-pulse` as well. The module you import and the command you run are unchanged:
 
 ```bash
-pip install codepulse-scan     # distribution name
-codepulse scan                 # command
+npm i -D codepulse-scan        # distribution name
+pip install codepulse-scan     # same name on PyPI
+
+npx codepulse scan             # command, either way
 ```
 
 The Laravel package is distributed from a read-only split repository,
