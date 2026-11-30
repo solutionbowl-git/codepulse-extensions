@@ -1,6 +1,6 @@
 {
     "name": "code-pulse/laravel",
-    "description": "Send this Laravel application's source to Code Pulse for analysis. No Git credentials \u2014 just a key from your Code Pulse portal.",
+    "description": "Send this Laravel application's source to Code Pulse for analysis. No Git credentials — just a key from your Code Pulse portal.",
     "type": "library",
     "license": "MIT",
     "keywords": [
@@ -57,6 +57,6 @@
     ],
     "support": {
         "issues": "https://github.com/solutionbowl-git/codepulse-extensions/issues",
-        "source": "https://github.com/solutionbowl-git/codepulse-extensions"
+        "source": "https://github.com/solutionbowl-git/codepulse-laravel"
     }
 }

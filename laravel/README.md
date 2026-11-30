@@ -1,5 +1,9 @@
 # Code Pulse for Laravel
 
+> This repository is a read-only split of
+> [solutionbowl-git/codepulse-extensions](https://github.com/solutionbowl-git/codepulse-extensions),
+> published for Composer. Open issues and pull requests on the main repository.
+
 A Composer package that sends your application's source to Code Pulse for analysis. No
 GitHub, Bitbucket or Azure credential is involved — you put one key in `.env` and run an
 artisan command.
