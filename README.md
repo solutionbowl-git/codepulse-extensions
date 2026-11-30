@@ -135,18 +135,30 @@ They cover file collection, `.gitignore` semantics, the deny policy, limit enfor
 truncation, redaction, and — in the two Node packages — the API client and the CLI end to end
 against a stubbed `fetch`, including every refusal path.
 
-## Open questions for the owner
+## Where each package is published
 
-- **npm package name.** `npx codepulse scan` needs the name `codepulse` on the npm registry.
-  If it is taken, the alternative is a scope (`@code-pulse/cli`, so `npx @code-pulse/cli
-  scan`). Both Node packages are `"private": true` until this is settled; publishing means
-  removing that and registering the name. `extensions/shopify` depends on the npm package by
-  `file:` reference and needs the same decision before either can be published.
-- **Composer package name.** `code-pulse/laravel` is assumed; it needs registering on
-  Packagist, or a VCS repository entry in each customer's `composer.json`.
-- **WordPress distribution.** A zip from this repository, or a listing on wordpress.org? The
-  latter means the plugin review process and a GPL-compatible licence; it is currently marked
-  proprietary.
-- **Shopify scope.** Whether to build a real embedded app. `extensions/shopify/README.md` ends
-  with exactly what that would add — OAuth, Admin API theme reads, an embedded UI, hosting,
-  and App Store review — and what has to be decided first.
+| Directory | Registry | Install |
+| --- | --- | --- |
+| `npm/` | npm | `npm i -D codepulse` |
+| `python/` | PyPI | `pip install codepulse-scan` |
+| `laravel/` | Packagist | `composer require code-pulse/laravel` |
+| `shopify/` | npm | `npm i -D codepulse-shopify` |
+| `wordpress/` | wordpress.org | plugin zip, or the directory listing |
+
+The PyPI distribution is `codepulse-scan` rather than `codepulse` because that name was
+taken in 2023 by an unrelated line-profiling package, and PyPI also refuses names that
+collapse to the same string once separators are removed. The module you import and the
+command you run are still `codepulse`:
+
+```bash
+pip install codepulse-scan     # distribution name
+codepulse scan                 # command
+```
+
+The Laravel package is distributed from a read-only split repository,
+[solutionbowl-git/codepulse-laravel](https://github.com/solutionbowl-git/codepulse-laravel),
+because Packagist cannot read a `composer.json` from a subdirectory. Issues and pull
+requests belong here, on the main repository.
+
+The npm, PyPI, Composer and Shopify packages are MIT licensed. The WordPress plugin is
+GPLv2-or-later, as wordpress.org requires.

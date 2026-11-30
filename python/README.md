@@ -12,10 +12,10 @@ that also ship a front end (templates, JS, CSS) are picked up in the same scan.
 ## Install
 
 ```bash
-pip install code-pulse
+pip install codepulse-scan
 ```
 
-The distribution is `code-pulse`; the module you import is `codepulse`.
+The distribution is `codepulse-scan`; the module you import is `codepulse`.
 No dependencies. Python 3.8 and newer.
 
 ## Use it
@@ -63,7 +63,7 @@ stdout stays pipeable.
 
 ```yaml
 # .github/workflows/codepulse.yml
-- run: pip install code-pulse
+- run: pip install codepulse-scan
 - run: codepulse scan --fail-on high
   env:
     CODEPULSE_KEY: ${{ secrets.CODEPULSE_KEY }}

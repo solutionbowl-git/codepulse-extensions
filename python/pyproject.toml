@@ -3,7 +3,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "code-pulse"
+name = "codepulse-scan"
 version = "1.0.0"
 description = "Scan your project with Code Pulse — no GitHub, Bitbucket or Azure token needed."
 readme = "README.md"
