@@ -60,7 +60,7 @@ require_once ABSPATH . 'wp-admin/includes/plugin.php';
 require_once ABSPATH . 'wp-admin/includes/misc.php';
 
 $runner = new WordPress\Plugin_Check\Checker\CLI_Runner();
-$runner->set_plugin( 'codepulse/codepulse.php' );
+$runner->set_plugin( 'code-pulse/code-pulse.php' );
 $runner->set_categories( array( 'general', 'plugin_repo', 'security', 'performance', 'accessibility' ) );
 
 $result = $runner->run();

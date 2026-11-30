@@ -276,7 +276,7 @@ class CodePulse_Collector {
 					'codepulse_too_large',
 					sprintf(
 						/* translators: 1: file count, 2: size in MB, 3: file limit, 4: size limit in MB */
-						__( 'This site has more source than one scan can carry: %1$d files, %2$s MB (limit %3$d files, %4$s MB). Narrow the scan scope on this screen.', 'codepulse' ),
+						__( 'This site has more source than one scan can carry: %1$d files, %2$s MB (limit %3$d files, %4$s MB). Narrow the scan scope on this screen.', 'code-pulse' ),
 						count( $files ),
 						number_format_i18n( $total / 1048576, 1 ),
 						self::MAX_FILES,

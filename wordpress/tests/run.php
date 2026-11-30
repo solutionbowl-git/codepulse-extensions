@@ -434,8 +434,8 @@ CP_Tests::test(
 CP_Tests::test(
 	'every skip reason the collector emits has a label on the Preview screen',
 	function () {
-		$collector = file_get_contents( __DIR__ . '/../codepulse/includes/class-codepulse-collector.php' );
-		$admin     = file_get_contents( __DIR__ . '/../codepulse/includes/class-codepulse-admin.php' );
+		$collector = file_get_contents( __DIR__ . '/../code-pulse/includes/class-codepulse-collector.php' );
+		$admin     = file_get_contents( __DIR__ . '/../code-pulse/includes/class-codepulse-admin.php' );
 
 		// Reasons the collector can hand back.
 		preg_match_all( "/'reason'\\s*=>\\s*'([a-z-]+)'/", $collector, $m1 );

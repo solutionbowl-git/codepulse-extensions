@@ -126,10 +126,11 @@ three implementations do not drift.
 None of these need a network, a server or a database:
 
 ```bash
-cd extensions/npm      && npm test              # 90 tests
-cd extensions/shopify  && npm test              # 12 tests
-php extensions/wordpress/tests/run.php          # 33 tests
-php extensions/laravel/tests/standalone.php     # 37 tests  (or `composer test` under PHPUnit)
+cd extensions/npm      && npm test                               #  94 tests
+cd extensions/shopify  && npm test                               #  12 tests
+cd extensions/python   && python3 -m unittest discover -s tests -t .  #  81 tests
+php extensions/laravel/tests/standalone.php                      #  40 tests  (or `composer test` under PHPUnit)
+php extensions/wordpress/tests/run.php                           #  37 tests
 ```
 
 They cover file collection, `.gitignore` semantics, the deny policy, limit enforcement and
@@ -144,7 +145,7 @@ against a stubbed `fetch`, including every refusal path.
 | `python/` | PyPI | `pip install codepulse-scan` |
 | `laravel/` | Packagist | `composer require code-pulse/laravel` |
 | `shopify/` | npm | `npm i -D codepulse-shopify` |
-| `wordpress/` | wordpress.org | plugin zip, or the directory listing |
+| `wordpress/` | wordpress.org | `code-pulse` &mdash; plugin zip, or the directory listing |
 
 Both the npm and PyPI distributions are called `codepulse-scan` rather than `codepulse`.
 On PyPI the plain name was taken in 2023 by an unrelated line-profiling package; on npm it

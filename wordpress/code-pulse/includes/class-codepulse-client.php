@@ -65,7 +65,7 @@ class CodePulse_Client {
 			'codepulse_insecure_url',
 			sprintf(
 				/* translators: 1: URL scheme, 2: host name. */
-				__( 'Refusing to send your Code Pulse key over %1$s:// to %2$s. Use an https:// URL — plain http would put the key on the wire in cleartext.', 'codepulse' ),
+				__( 'Refusing to send your Code Pulse key over %1$s:// to %2$s. Use an https:// URL — plain http would put the key on the wire in cleartext.', 'code-pulse' ),
 				$scheme ? $scheme : '?',
 				$host ? $host : $base_url
 			)
@@ -106,7 +106,7 @@ class CodePulse_Client {
 				'codepulse_network',
 				sprintf(
 					/* translators: 1: host, 2: error message */
-					__( 'Could not reach Code Pulse at %1$s: %2$s', 'codepulse' ),
+					__( 'Could not reach Code Pulse at %1$s: %2$s', 'code-pulse' ),
 					$this->base_url,
 					CodePulse_Redactor::scrub( $response->get_error_message() )
 				)
@@ -119,7 +119,7 @@ class CodePulse_Client {
 
 		if ( $status >= 200 && $status < 300 ) {
 			if ( ! is_array( $parsed ) || empty( $parsed['status'] ) ) {
-				return new WP_Error( 'codepulse_bad_response', __( 'Code Pulse returned an unexpected response.', 'codepulse' ) );
+				return new WP_Error( 'codepulse_bad_response', __( 'Code Pulse returned an unexpected response.', 'code-pulse' ) );
 			}
 			return isset( $parsed['data'] ) ? $parsed['data'] : array();
 		}
@@ -129,7 +129,7 @@ class CodePulse_Client {
 			? CodePulse_Redactor::scrub( $parsed['message'] )
 			: sprintf(
 				/* translators: %d: HTTP status code */
-				__( 'Code Pulse refused the request (HTTP %d).', 'codepulse' ),
+				__( 'Code Pulse refused the request (HTTP %d).', 'code-pulse' ),
 				$status
 			);
 
@@ -138,7 +138,7 @@ class CodePulse_Client {
 			return new WP_Error( 'codepulse_refused_' . $code, $message, array( 'refusal' => $code ) );
 		}
 		if ( 429 === $status ) {
-			return new WP_Error( 'codepulse_rate_limited', __( 'Too many requests for this key (the limit is 30 a minute). Wait a minute and try again.', 'codepulse' ) );
+			return new WP_Error( 'codepulse_rate_limited', __( 'Too many requests for this key (the limit is 30 a minute). Wait a minute and try again.', 'code-pulse' ) );
 		}
 		if ( 413 === $status ) {
 			return new WP_Error( 'codepulse_too_large', $message );

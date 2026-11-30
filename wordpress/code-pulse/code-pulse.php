@@ -10,7 +10,7 @@
  * Author URI:        https://code-pulse.ai
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       codepulse
+ * Text Domain:       code-pulse
  *
  * @package CodePulse
  */
@@ -48,7 +48,7 @@ function codepulse_plugin_action_links( $links ) {
 			sprintf(
 				'<a href="%s">%s</a>',
 				esc_url( admin_url( 'tools.php?page=codepulse' ) ),
-				esc_html__( 'Settings', 'codepulse' )
+				esc_html__( 'Settings', 'code-pulse' )
 			)
 		);
 	}

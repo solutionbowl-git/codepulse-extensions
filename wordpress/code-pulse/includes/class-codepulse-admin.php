@@ -42,8 +42,8 @@ class CodePulse_Admin {
 	/** Under Tools, because this is a maintenance task rather than a site setting. */
 	public static function add_menu() {
 		add_management_page(
-			__( 'Code Pulse', 'codepulse' ),
-			__( 'Code Pulse', 'codepulse' ),
+			__( 'Code Pulse', 'code-pulse' ),
+			__( 'Code Pulse', 'code-pulse' ),
 			'manage_options',
 			self::PAGE,
 			array( __CLASS__, 'render_page' )
@@ -121,7 +121,7 @@ class CodePulse_Admin {
 			add_settings_error(
 				self::OPT_KEY,
 				'codepulse_bad_key',
-				__( 'That does not look like a Code Pulse key. A key is "cp_ext_" followed by 43 characters — copy it again from your portal. The saved key was left unchanged.', 'codepulse' ),
+				__( 'That does not look like a Code Pulse key. A key is "cp_ext_" followed by 43 characters — copy it again from your portal. The saved key was left unchanged.', 'code-pulse' ),
 				'error'
 			);
 			return (string) get_option( self::OPT_KEY, '' );
@@ -192,7 +192,7 @@ class CodePulse_Admin {
 	protected static function client() {
 		$key = (string) get_option( self::OPT_KEY, '' );
 		if ( '' === $key ) {
-			return new WP_Error( 'codepulse_no_key', __( 'No Code Pulse key saved yet. Paste one above and save.', 'codepulse' ) );
+			return new WP_Error( 'codepulse_no_key', __( 'No Code Pulse key saved yet. Paste one above and save.', 'code-pulse' ) );
 		}
 		return new CodePulse_Client( $key, (string) get_option( self::OPT_BASE_URL, self::DEFAULT_BASE_URL ), self::project_name() );
 	}
@@ -232,7 +232,7 @@ class CodePulse_Admin {
 	/** Every admin-post action goes through this first. */
 	protected static function guard( $action ) {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You do not have permission to do that.', 'codepulse' ), 403 );
+			wp_die( esc_html__( 'You do not have permission to do that.', 'code-pulse' ), 403 );
 		}
 		check_admin_referer( $action );
 	}
@@ -258,7 +258,7 @@ class CodePulse_Admin {
 
 		$data['checked_at'] = time();
 		update_option( self::OPT_ACTIVATION, $data, false );
-		self::notice( 'success', __( 'Key accepted. Code Pulse is connected to this site.', 'codepulse' ) );
+		self::notice( 'success', __( 'Key accepted. Code Pulse is connected to this site.', 'code-pulse' ) );
 		self::redirect_back();
 	}
 
@@ -309,7 +309,7 @@ class CodePulse_Admin {
 			'success',
 			sprintf(
 				/* translators: 1: number of files, 2: size in MB */
-				__( 'Preview only — nothing was uploaded. %1$d files (%2$s MB) would be sent.', 'codepulse' ),
+				__( 'Preview only — nothing was uploaded. %1$d files (%2$s MB) would be sent.', 'code-pulse' ),
 				(int) $collected['stats']['file_count'],
 				number_format_i18n( $collected['stats']['total_bytes'] / 1048576, 2 )
 			)
@@ -343,7 +343,7 @@ class CodePulse_Admin {
 		update_option( self::OPT_ACTIVATION, $activation, false );
 
 		if ( empty( $activation['can_scan'] ) ) {
-			self::notice( 'error', __( 'This key is valid but the account has no product that can run a scan. Subscribe to a product in your Code Pulse portal.', 'codepulse' ) );
+			self::notice( 'error', __( 'This key is valid but the account has no product that can run a scan. Subscribe to a product in your Code Pulse portal.', 'code-pulse' ) );
 			self::redirect_back();
 		}
 
@@ -370,7 +370,7 @@ class CodePulse_Admin {
 			self::redirect_back();
 		}
 		if ( 0 === $collected['stats']['file_count'] ) {
-			self::notice( 'error', __( 'Nothing to scan: no source files were found in the selected scope.', 'codepulse' ) );
+			self::notice( 'error', __( 'Nothing to scan: no source files were found in the selected scope.', 'code-pulse' ) );
 			self::redirect_back();
 		}
 
@@ -401,7 +401,7 @@ class CodePulse_Admin {
 			'success',
 			sprintf(
 				/* translators: 1: number of files, 2: size in MB */
-				__( 'Uploaded %1$d files (%2$s MB) to Code Pulse. The findings appear here once the analysis finishes.', 'codepulse' ),
+				__( 'Uploaded %1$d files (%2$s MB) to Code Pulse. The findings appear here once the analysis finishes.', 'code-pulse' ),
 				(int) $collected['stats']['file_count'],
 				number_format_i18n( $collected['stats']['total_bytes'] / 1048576, 2 )
 			)
@@ -422,7 +422,7 @@ class CodePulse_Admin {
 		self::guard( 'codepulse_forget' );
 		delete_option( self::OPT_KEY );
 		delete_option( self::OPT_ACTIVATION );
-		self::notice( 'success', __( 'The key was removed from this site. Revoke it in your Code Pulse portal as well if it may have been seen.', 'codepulse' ) );
+		self::notice( 'success', __( 'The key was removed from this site. Revoke it in your Code Pulse portal as well if it may have been seen.', 'code-pulse' ) );
 		self::redirect_back();
 	}
 
@@ -467,7 +467,7 @@ class CodePulse_Admin {
 
 	public static function render_page() {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You do not have permission to view this page.', 'codepulse' ), 403 );
+			wp_die( esc_html__( 'You do not have permission to view this page.', 'code-pulse' ), 403 );
 		}
 
 		// Pick up findings for a scan that is still running, without hammering the server.
@@ -479,22 +479,22 @@ class CodePulse_Admin {
 		$scope      = (array) get_option( self::OPT_SCOPE, self::SCOPES );
 		?>
 		<div class="wrap">
-			<h1><?php esc_html_e( 'Code Pulse', 'codepulse' ); ?></h1>
+			<h1><?php esc_html_e( 'Code Pulse', 'code-pulse' ); ?></h1>
 			<?php
 			// This is a Tools page, not a Settings page, so WordPress does not render the
 			// errors from our sanitise callbacks for us.
 			settings_errors( self::OPT_KEY );
 			?>
 			<p>
-				<?php esc_html_e( 'Send this site\'s theme and plugin source to Code Pulse for analysis. No Git credentials are involved — only a key from your Code Pulse portal.', 'codepulse' ); ?>
+				<?php esc_html_e( 'Send this site\'s theme and plugin source to Code Pulse for analysis. No Git credentials are involved — only a key from your Code Pulse portal.', 'code-pulse' ); ?>
 			</p>
 
-			<h2><?php esc_html_e( 'Connection', 'codepulse' ); ?></h2>
+			<h2><?php esc_html_e( 'Connection', 'code-pulse' ); ?></h2>
 			<form method="post" action="options.php">
 				<?php settings_fields( self::GROUP ); ?>
 				<table class="form-table" role="presentation">
 					<tr>
-						<th scope="row"><label for="codepulse_key"><?php esc_html_e( 'Extension key', 'codepulse' ); ?></label></th>
+						<th scope="row"><label for="codepulse_key"><?php esc_html_e( 'Extension key', 'code-pulse' ); ?></label></th>
 						<td>
 							<input type="password" id="codepulse_key" name="<?php echo esc_attr( self::OPT_KEY ); ?>"
 								value="" class="regular-text" autocomplete="off" spellcheck="false"
@@ -502,40 +502,40 @@ class CodePulse_Admin {
 							<p class="description">
 								<?php
 								if ( $has_key ) {
-									esc_html_e( 'A key is saved. It is never displayed again — leave this blank to keep it, or paste a new key to replace it.', 'codepulse' );
+									esc_html_e( 'A key is saved. It is never displayed again — leave this blank to keep it, or paste a new key to replace it.', 'code-pulse' );
 								} else {
-									esc_html_e( 'Create a key in your Code Pulse portal under Extensions and paste it here. It is shown only once.', 'codepulse' );
+									esc_html_e( 'Create a key in your Code Pulse portal under Extensions and paste it here. It is shown only once.', 'code-pulse' );
 								}
 								?>
 							</p>
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="codepulse_project"><?php esc_html_e( 'Project name', 'codepulse' ); ?></label></th>
+						<th scope="row"><label for="codepulse_project"><?php esc_html_e( 'Project name', 'code-pulse' ); ?></label></th>
 						<td>
 							<input type="text" id="codepulse_project" name="<?php echo esc_attr( self::OPT_PROJECT ); ?>"
 								value="<?php echo esc_attr( (string) get_option( self::OPT_PROJECT, '' ) ); ?>" class="regular-text"
 								placeholder="<?php echo esc_attr( self::project_name() ); ?>" />
-							<p class="description"><?php esc_html_e( 'How this site appears in Code Pulse. Defaults to the site title.', 'codepulse' ); ?></p>
+							<p class="description"><?php esc_html_e( 'How this site appears in Code Pulse. Defaults to the site title.', 'code-pulse' ); ?></p>
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="codepulse_base_url"><?php esc_html_e( 'Code Pulse URL', 'codepulse' ); ?></label></th>
+						<th scope="row"><label for="codepulse_base_url"><?php esc_html_e( 'Code Pulse URL', 'code-pulse' ); ?></label></th>
 						<td>
 							<input type="url" id="codepulse_base_url" name="<?php echo esc_attr( self::OPT_BASE_URL ); ?>"
 								value="<?php echo esc_attr( (string) get_option( self::OPT_BASE_URL, self::DEFAULT_BASE_URL ) ); ?>" class="regular-text" />
-							<p class="description"><?php esc_html_e( 'Leave this alone unless Code Pulse told you otherwise.', 'codepulse' ); ?></p>
+							<p class="description"><?php esc_html_e( 'Leave this alone unless Code Pulse told you otherwise.', 'code-pulse' ); ?></p>
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><?php esc_html_e( 'What to scan', 'codepulse' ); ?></th>
+						<th scope="row"><?php esc_html_e( 'What to scan', 'code-pulse' ); ?></th>
 						<td>
 							<fieldset>
 								<?php
 								$labels = array(
-									'theme'      => __( 'Active theme (and its parent)', 'codepulse' ),
-									'plugins'    => __( 'Active plugins', 'codepulse' ),
-									'mu-plugins' => __( 'Must-use plugins', 'codepulse' ),
+									'theme'      => __( 'Active theme (and its parent)', 'code-pulse' ),
+									'plugins'    => __( 'Active plugins', 'code-pulse' ),
+									'mu-plugins' => __( 'Must-use plugins', 'code-pulse' ),
 								);
 								foreach ( self::SCOPES as $value ) :
 									?>
@@ -546,20 +546,20 @@ class CodePulse_Admin {
 										<?php echo esc_html( $labels[ $value ] ); ?>
 									</label>
 								<?php endforeach; ?>
-								<p class="description"><?php esc_html_e( 'WordPress core (wp-admin, wp-includes), wp-config.php and your uploads are never included.', 'codepulse' ); ?></p>
+								<p class="description"><?php esc_html_e( 'WordPress core (wp-admin, wp-includes), wp-config.php and your uploads are never included.', 'code-pulse' ); ?></p>
 							</fieldset>
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="codepulse_exclude"><?php esc_html_e( 'Also exclude', 'codepulse' ); ?></label></th>
+						<th scope="row"><label for="codepulse_exclude"><?php esc_html_e( 'Also exclude', 'code-pulse' ); ?></label></th>
 						<td>
 							<textarea id="codepulse_exclude" name="<?php echo esc_attr( self::OPT_EXCLUDE ); ?>" rows="4" class="large-text code"
 								placeholder="docs/&#10;*.min.js"><?php echo esc_textarea( (string) get_option( self::OPT_EXCLUDE, '' ) ); ?></textarea>
-							<p class="description"><?php esc_html_e( 'One .gitignore-style pattern per line.', 'codepulse' ); ?></p>
+							<p class="description"><?php esc_html_e( 'One .gitignore-style pattern per line.', 'code-pulse' ); ?></p>
 						</td>
 					</tr>
 				</table>
-				<?php submit_button( __( 'Save settings', 'codepulse' ) ); ?>
+				<?php submit_button( __( 'Save settings', 'code-pulse' ) ); ?>
 			</form>
 
 			<?php self::render_status( $has_key, $activation ); ?>
@@ -576,48 +576,48 @@ class CodePulse_Admin {
 	 */
 	protected static function render_status( $has_key, $activation ) {
 		?>
-		<h2><?php esc_html_e( 'Status', 'codepulse' ); ?></h2>
+		<h2><?php esc_html_e( 'Status', 'code-pulse' ); ?></h2>
 		<?php if ( ! $has_key ) : ?>
-			<p><?php esc_html_e( 'No key saved yet. Paste one above to connect this site.', 'codepulse' ); ?></p>
+			<p><?php esc_html_e( 'No key saved yet. Paste one above to connect this site.', 'code-pulse' ); ?></p>
 			<p>
-				<?php esc_html_e( 'You do not need a key to look first. Preview reads this site and lists every file a scan would upload — and every file it would leave behind — without sending anything.', 'codepulse' ); ?>
+				<?php esc_html_e( 'You do not need a key to look first. Preview reads this site and lists every file a scan would upload — and every file it would leave behind — without sending anything.', 'code-pulse' ); ?>
 			</p>
-			<p><?php self::action_form( 'codepulse_preview', __( 'Preview', 'codepulse' ), 'button' ); ?></p>
+			<p><?php self::action_form( 'codepulse_preview', __( 'Preview', 'code-pulse' ), 'button' ); ?></p>
 			<?php return; ?>
 		<?php endif; ?>
 
 		<table class="widefat striped" style="max-width:48rem">
 			<tbody>
 				<tr>
-					<th scope="row" style="width:12rem"><?php esc_html_e( 'Key', 'codepulse' ); ?></th>
-					<td><?php esc_html_e( 'Saved on this site (never shown again).', 'codepulse' ); ?></td>
+					<th scope="row" style="width:12rem"><?php esc_html_e( 'Key', 'code-pulse' ); ?></th>
+					<td><?php esc_html_e( 'Saved on this site (never shown again).', 'code-pulse' ); ?></td>
 				</tr>
 				<?php if ( is_array( $activation ) && ! empty( $activation['checked_at'] ) ) : ?>
 					<tr>
-						<th scope="row"><?php esc_html_e( 'Account', 'codepulse' ); ?></th>
+						<th scope="row"><?php esc_html_e( 'Account', 'code-pulse' ); ?></th>
 						<td><?php echo esc_html( isset( $activation['project'] ) ? (string) $activation['project'] : '' ); ?></td>
 					</tr>
 					<tr>
-						<th scope="row"><?php esc_html_e( 'Products', 'codepulse' ); ?></th>
+						<th scope="row"><?php esc_html_e( 'Products', 'code-pulse' ); ?></th>
 						<td>
 							<?php
 							$products = isset( $activation['products'] ) ? (array) $activation['products'] : array();
-							echo esc_html( $products ? implode( ', ', array_map( 'strval', $products ) ) : __( 'none', 'codepulse' ) );
+							echo esc_html( $products ? implode( ', ', array_map( 'strval', $products ) ) : __( 'none', 'code-pulse' ) );
 							?>
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><?php esc_html_e( 'Can scan', 'codepulse' ); ?></th>
-						<td><?php echo empty( $activation['can_scan'] ) ? esc_html__( 'No', 'codepulse' ) : esc_html__( 'Yes', 'codepulse' ); ?></td>
+						<th scope="row"><?php esc_html_e( 'Can scan', 'code-pulse' ); ?></th>
+						<td><?php echo empty( $activation['can_scan'] ) ? esc_html__( 'No', 'code-pulse' ) : esc_html__( 'Yes', 'code-pulse' ); ?></td>
 					</tr>
 					<tr>
-						<th scope="row"><?php esc_html_e( 'Last checked', 'codepulse' ); ?></th>
+						<th scope="row"><?php esc_html_e( 'Last checked', 'code-pulse' ); ?></th>
 						<td>
 							<?php
 							echo esc_html(
 								sprintf(
 									/* translators: %s: human readable time difference */
-									__( '%s ago', 'codepulse' ),
+									__( '%s ago', 'code-pulse' ),
 									human_time_diff( (int) $activation['checked_at'] )
 								)
 							);
@@ -626,18 +626,18 @@ class CodePulse_Admin {
 					</tr>
 				<?php else : ?>
 					<tr>
-						<th scope="row"><?php esc_html_e( 'Account', 'codepulse' ); ?></th>
-						<td><?php esc_html_e( 'Not checked yet — use "Check key" below.', 'codepulse' ); ?></td>
+						<th scope="row"><?php esc_html_e( 'Account', 'code-pulse' ); ?></th>
+						<td><?php esc_html_e( 'Not checked yet — use "Check key" below.', 'code-pulse' ); ?></td>
 					</tr>
 				<?php endif; ?>
 			</tbody>
 		</table>
 
 		<p style="margin-top:1rem;display:flex;gap:.5rem;flex-wrap:wrap">
-			<?php self::action_form( 'codepulse_preview', __( 'Preview', 'codepulse' ), 'button' ); ?>
-			<?php self::action_form( 'codepulse_activate', __( 'Check key', 'codepulse' ), 'button' ); ?>
-			<?php self::action_form( 'codepulse_scan', __( 'Scan now', 'codepulse' ), 'button button-primary' ); ?>
-			<?php self::action_form( 'codepulse_forget', __( 'Remove key from this site', 'codepulse' ), 'button button-link-delete' ); ?>
+			<?php self::action_form( 'codepulse_preview', __( 'Preview', 'code-pulse' ), 'button' ); ?>
+			<?php self::action_form( 'codepulse_activate', __( 'Check key', 'code-pulse' ), 'button' ); ?>
+			<?php self::action_form( 'codepulse_scan', __( 'Scan now', 'code-pulse' ), 'button button-primary' ); ?>
+			<?php self::action_form( 'codepulse_forget', __( 'Remove key from this site', 'code-pulse' ), 'button button-link-delete' ); ?>
 		</p>
 		<?php
 	}
@@ -670,23 +670,23 @@ class CodePulse_Admin {
 		}
 
 		$reasons = array(
-			'excluded-by-policy'       => __( 'never sent — dependencies, build output or a known credential file', 'codepulse' ),
-			'possible-credential-file' => __( 'never sent — the name looks like a credential file', 'codepulse' ),
-			'excluded-by-config'       => __( 'matched one of your exclude patterns', 'codepulse' ),
-			'gitignored'               => __( 'matched a .gitignore rule', 'codepulse' ),
-			'not-text'                 => __( 'not a text file', 'codepulse' ),
-			'over-file-size-limit'     => __( 'larger than the per-file limit', 'codepulse' ),
-			'over-scan-limit'          => __( 'over the per-scan limit', 'codepulse' ),
-			'symlink'                  => __( 'a symlink — never followed', 'codepulse' ),
-			'unreadable'               => __( 'could not be read', 'codepulse' ),
-			'missing'                  => __( 'folder does not exist', 'codepulse' ),
+			'excluded-by-policy'       => __( 'never sent — dependencies, build output or a known credential file', 'code-pulse' ),
+			'possible-credential-file' => __( 'never sent — the name looks like a credential file', 'code-pulse' ),
+			'excluded-by-config'       => __( 'matched one of your exclude patterns', 'code-pulse' ),
+			'gitignored'               => __( 'matched a .gitignore rule', 'code-pulse' ),
+			'not-text'                 => __( 'not a text file', 'code-pulse' ),
+			'over-file-size-limit'     => __( 'larger than the per-file limit', 'code-pulse' ),
+			'over-scan-limit'          => __( 'over the per-scan limit', 'code-pulse' ),
+			'symlink'                  => __( 'a symlink — never followed', 'code-pulse' ),
+			'unreadable'               => __( 'could not be read', 'code-pulse' ),
+			'missing'                  => __( 'folder does not exist', 'code-pulse' ),
 		);
 
 
-		echo '<h2>' . esc_html__( 'Preview — nothing was uploaded', 'codepulse' ) . '</h2>';
+		echo '<h2>' . esc_html__( 'Preview — nothing was uploaded', 'code-pulse' ) . '</h2>';
 		echo '<p>' . sprintf(
 			/* translators: 1: number of files, 2: size in MB, 3: number of skipped files */
-			esc_html__( 'A scan would upload %1$d files (%2$s MB) and leave %3$d behind.', 'codepulse' ),
+			esc_html__( 'A scan would upload %1$d files (%2$s MB) and leave %3$d behind.', 'code-pulse' ),
 			(int) $preview['stats']['file_count'],
 			esc_html( number_format_i18n( $preview['stats']['total_bytes'] / 1048576, 2 ) ),
 			(int) $preview['stats']['skipped']
@@ -697,22 +697,22 @@ class CodePulse_Admin {
 			foreach ( $preview['redactions'] as $rule => $count ) {
 				$parts[] = sprintf( '%s &times;%d', esc_html( $rule ), (int) $count );
 			}
-			echo '<p><strong>' . esc_html__( 'Replaced before upload:', 'codepulse' ) . '</strong> '
+			echo '<p><strong>' . esc_html__( 'Replaced before upload:', 'code-pulse' ) . '</strong> '
 				. wp_kses_post( implode( ', ', $parts ) ) . '</p>';
 		}
 
 		echo '<div style="display:flex;gap:2rem;flex-wrap:wrap">';
 
-		echo '<div style="min-width:20rem"><h3>' . esc_html__( 'Would be uploaded', 'codepulse' ) . '</h3>';
+		echo '<div style="min-width:20rem"><h3>' . esc_html__( 'Would be uploaded', 'code-pulse' ) . '</h3>';
 		echo '<ul style="max-height:18rem;overflow:auto;margin:0;font-family:monospace;font-size:12px">';
 		foreach ( $preview['paths'] as $path ) {
 			echo '<li>' . esc_html( $path ) . '</li>';
 		}
 		echo '</ul></div>';
 
-		echo '<div style="min-width:20rem"><h3>' . esc_html__( 'Left behind', 'codepulse' ) . '</h3>';
+		echo '<div style="min-width:20rem"><h3>' . esc_html__( 'Left behind', 'code-pulse' ) . '</h3>';
 		if ( empty( $preview['skipped'] ) ) {
-			echo '<p>' . esc_html__( 'Nothing was skipped.', 'codepulse' ) . '</p>';
+			echo '<p>' . esc_html__( 'Nothing was skipped.', 'code-pulse' ) . '</p>';
 		} else {
 			echo '<ul style="max-height:18rem;overflow:auto;margin:0;font-family:monospace;font-size:12px">';
 			foreach ( $preview['skipped'] as $item ) {
@@ -731,52 +731,52 @@ class CodePulse_Admin {
 	 * @param mixed $last Stored last-scan record.
 	 */
 	protected static function render_last_scan( $last ) {
-		echo '<h2>' . esc_html__( 'Last scan', 'codepulse' ) . '</h2>';
+		echo '<h2>' . esc_html__( 'Last scan', 'code-pulse' ) . '</h2>';
 		if ( ! is_array( $last ) || empty( $last['id'] ) ) {
-			echo '<p>' . esc_html__( 'No scan has been run from this site yet.', 'codepulse' ) . '</p>';
+			echo '<p>' . esc_html__( 'No scan has been run from this site yet.', 'code-pulse' ) . '</p>';
 			return;
 		}
 
 		$status   = isset( $last['status'] ) ? $last['status'] : 'received';
 		$findings = isset( $last['findings'] ) && is_array( $last['findings'] ) ? $last['findings'] : array();
 		$labels   = array(
-			'received'  => __( 'Received — queued for analysis', 'codepulse' ),
-			'analysing' => __( 'Analysing', 'codepulse' ),
-			'done'      => __( 'Done', 'codepulse' ),
-			'failed'    => __( 'Failed', 'codepulse' ),
+			'received'  => __( 'Received — queued for analysis', 'code-pulse' ),
+			'analysing' => __( 'Analysing', 'code-pulse' ),
+			'done'      => __( 'Done', 'code-pulse' ),
+			'failed'    => __( 'Failed', 'code-pulse' ),
 		);
 		?>
 		<table class="widefat striped" style="max-width:48rem">
 			<tbody>
 				<tr>
-					<th scope="row" style="width:12rem"><?php esc_html_e( 'Scan', 'codepulse' ); ?></th>
+					<th scope="row" style="width:12rem"><?php esc_html_e( 'Scan', 'code-pulse' ); ?></th>
 					<td>#<?php echo (int) $last['id']; ?></td>
 				</tr>
 				<tr>
-					<th scope="row"><?php esc_html_e( 'Status', 'codepulse' ); ?></th>
+					<th scope="row"><?php esc_html_e( 'Status', 'code-pulse' ); ?></th>
 					<td><?php echo esc_html( isset( $labels[ $status ] ) ? $labels[ $status ] : $status ); ?></td>
 				</tr>
 				<tr>
-					<th scope="row"><?php esc_html_e( 'Uploaded', 'codepulse' ); ?></th>
+					<th scope="row"><?php esc_html_e( 'Uploaded', 'code-pulse' ); ?></th>
 					<td>
 						<?php
 						echo esc_html(
 							sprintf(
 								/* translators: 1: file count, 2: size in MB */
-								__( '%1$d files, %2$s MB', 'codepulse' ),
+								__( '%1$d files, %2$s MB', 'code-pulse' ),
 								isset( $last['file_count'] ) ? (int) $last['file_count'] : 0,
 								number_format_i18n( ( isset( $last['total_bytes'] ) ? (int) $last['total_bytes'] : 0 ) / 1048576, 2 )
 							)
 						);
 						if ( ! empty( $last['truncated'] ) ) {
-							echo ' — ' . esc_html__( 'truncated to fit the scan limits', 'codepulse' );
+							echo ' — ' . esc_html__( 'truncated to fit the scan limits', 'code-pulse' );
 						}
 						?>
 					</td>
 				</tr>
 				<?php if ( ! empty( $last['redactions'] ) && is_array( $last['redactions'] ) ) : ?>
 					<tr>
-						<th scope="row"><?php esc_html_e( 'Redacted before upload', 'codepulse' ); ?></th>
+						<th scope="row"><?php esc_html_e( 'Redacted before upload', 'code-pulse' ); ?></th>
 						<td>
 							<?php
 							$parts = array();
@@ -789,13 +789,13 @@ class CodePulse_Admin {
 					</tr>
 				<?php endif; ?>
 				<tr>
-					<th scope="row"><?php esc_html_e( 'Started', 'codepulse' ); ?></th>
+					<th scope="row"><?php esc_html_e( 'Started', 'code-pulse' ); ?></th>
 					<td>
 						<?php
 						echo esc_html(
 							sprintf(
 								/* translators: %s: human readable time difference */
-								__( '%s ago', 'codepulse' ),
+								__( '%s ago', 'code-pulse' ),
 								human_time_diff( isset( $last['started_at'] ) ? (int) $last['started_at'] : time() )
 							)
 						);
@@ -805,26 +805,26 @@ class CodePulse_Admin {
 			</tbody>
 		</table>
 
-		<p style="margin-top:1rem"><?php self::action_form( 'codepulse_refresh', __( 'Refresh results', 'codepulse' ), 'button' ); ?></p>
+		<p style="margin-top:1rem"><?php self::action_form( 'codepulse_refresh', __( 'Refresh results', 'code-pulse' ), 'button' ); ?></p>
 
 		<?php if ( 'failed' === $status ) : ?>
-			<p><?php esc_html_e( 'The analysis failed on the Code Pulse side. Nothing was reported for this scan.', 'codepulse' ); ?>
+			<p><?php esc_html_e( 'The analysis failed on the Code Pulse side. Nothing was reported for this scan.', 'code-pulse' ); ?>
 			<?php if ( ! empty( $last['error'] ) ) : ?>
 				<br /><code><?php echo esc_html( CodePulse_Redactor::scrub( $last['error'] ) ); ?></code>
 			<?php endif; ?>
 			</p>
 		<?php elseif ( 'done' !== $status ) : ?>
-			<p><?php esc_html_e( 'Still running. Use "Refresh results" in a moment.', 'codepulse' ); ?></p>
+			<p><?php esc_html_e( 'Still running. Use "Refresh results" in a moment.', 'code-pulse' ); ?></p>
 		<?php elseif ( ! $findings ) : ?>
-			<p><?php esc_html_e( 'No findings. Nothing to fix from this scan.', 'codepulse' ); ?></p>
+			<p><?php esc_html_e( 'No findings. Nothing to fix from this scan.', 'code-pulse' ); ?></p>
 		<?php else : ?>
-			<h3><?php echo esc_html( sprintf( /* translators: %d: number of findings */ _n( '%d finding', '%d findings', count( $findings ), 'codepulse' ), count( $findings ) ) ); ?></h3>
+			<h3><?php echo esc_html( sprintf( /* translators: %d: number of findings */ _n( '%d finding', '%d findings', count( $findings ), 'code-pulse' ), count( $findings ) ) ); ?></h3>
 			<table class="widefat striped">
 				<thead>
 					<tr>
-						<th style="width:7rem"><?php esc_html_e( 'Severity', 'codepulse' ); ?></th>
-						<th style="width:20rem"><?php esc_html_e( 'Where', 'codepulse' ); ?></th>
-						<th><?php esc_html_e( 'Finding', 'codepulse' ); ?></th>
+						<th style="width:7rem"><?php esc_html_e( 'Severity', 'code-pulse' ); ?></th>
+						<th style="width:20rem"><?php esc_html_e( 'Where', 'code-pulse' ); ?></th>
+						<th><?php esc_html_e( 'Finding', 'code-pulse' ); ?></th>
 					</tr>
 				</thead>
 				<tbody>
@@ -862,10 +862,10 @@ class CodePulse_Admin {
 
 	protected static function render_privacy_note() {
 		?>
-		<h2><?php esc_html_e( 'What is sent', 'codepulse' ); ?></h2>
-		<p><?php esc_html_e( 'Text source files from the scopes you ticked above, plus your project name and the plugin version. Nothing else.', 'codepulse' ); ?></p>
-		<p><strong><?php esc_html_e( 'Never sent:', 'codepulse' ); ?></strong>
-			<?php esc_html_e( 'wp-config.php, WordPress core, your uploads, your database, any .env file, private keys and certificates, lockfiles, dependency folders (node_modules, vendor), build output, images and other binaries, and anything your .gitignore excludes. Symlinks are never followed. Credential-shaped strings found inside the files that do go up are replaced before upload.', 'codepulse' ); ?>
+		<h2><?php esc_html_e( 'What is sent', 'code-pulse' ); ?></h2>
+		<p><?php esc_html_e( 'Text source files from the scopes you ticked above, plus your project name and the plugin version. Nothing else.', 'code-pulse' ); ?></p>
+		<p><strong><?php esc_html_e( 'Never sent:', 'code-pulse' ); ?></strong>
+			<?php esc_html_e( 'wp-config.php, WordPress core, your uploads, your database, any .env file, private keys and certificates, lockfiles, dependency folders (node_modules, vendor), build output, images and other binaries, and anything your .gitignore excludes. Symlinks are never followed. Credential-shaped strings found inside the files that do go up are replaced before upload.', 'code-pulse' ); ?>
 		</p>
 		<?php
 	}

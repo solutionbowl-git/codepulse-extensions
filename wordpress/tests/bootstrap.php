@@ -10,7 +10,7 @@
 
 define( 'ABSPATH', __DIR__ . '/fake-wp/' );
 define( 'CODEPULSE_VERSION', '0.1.0-test' );
-define( 'CODEPULSE_PLUGIN_BASENAME', 'codepulse/codepulse.php' );
+define( 'CODEPULSE_PLUGIN_BASENAME', 'code-pulse/code-pulse.php' );
 
 if ( ! class_exists( 'WP_Error' ) ) {
 	class WP_Error {
@@ -55,10 +55,10 @@ function untrailingslashit( $string ) {
 	return rtrim( (string) $string, '/\\' );
 }
 
-require_once __DIR__ . '/../codepulse/includes/class-codepulse-redactor.php';
-require_once __DIR__ . '/../codepulse/includes/class-codepulse-collector.php';
+require_once __DIR__ . '/../code-pulse/includes/class-codepulse-redactor.php';
+require_once __DIR__ . '/../code-pulse/includes/class-codepulse-collector.php';
 // The client is loaded for its URL checks; nothing here makes a network call.
-require_once __DIR__ . '/../codepulse/includes/class-codepulse-client.php';
+require_once __DIR__ . '/../code-pulse/includes/class-codepulse-client.php';
 
 // ------------------------------------------------------------------ test harness
 

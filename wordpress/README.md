@@ -14,16 +14,16 @@ The plugin lives in the `codepulse/` directory here.
 
 ```bash
 cd extensions/wordpress
-zip -r codepulse.zip codepulse
+./build-zip.sh
 ```
 
-Then in wp-admin: **Plugins → Add New → Upload Plugin**, choose `codepulse.zip`, install,
+Then in wp-admin: **Plugins → Add New → Upload Plugin**, choose `code-pulse.zip`, install,
 activate.
 
 **By copy**, if you have shell access to the site:
 
 ```bash
-cp -r extensions/wordpress/codepulse /path/to/wp-content/plugins/codepulse
+cp -r extensions/wordpress/code-pulse /path/to/wp-content/plugins/code-pulse
 wp plugin activate codepulse     # or activate it in wp-admin
 ```
 
